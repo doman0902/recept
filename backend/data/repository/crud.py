@@ -1,7 +1,24 @@
 from sqlalchemy.orm import Session
-from data.entity import models       # <-- Javított útvonal
-from service.dto import schemas      # <-- Javított útvonal
-from passlib.context import CryptContext
+from data.entity import models
+from service.dto import schemas 
+
+
+'''USER'''
+
+def get_user_by_email(db: Session, email: str):
+    return db.query(models.User).filter(models.User.email == email).first()
+
+def create_user(db: Session, user: schemas.UserCreate, hashed_password: str):
+    # ITT VÁLTOZIK: átadjuk az is_admin értékét is
+    db_user = models.User(
+        email=user.email, 
+        hashed_password=hashed_password,
+        is_admin=user.is_admin 
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
 
 '''KAtegóriák'''
 
@@ -19,6 +36,9 @@ def create_category(db: Session, category: schemas.CategoryCreate):
 
 def get_recipes(db: Session):
     return db.query(models.Recipe).all()
+
+def get_recipe_by_id(db: Session, recipe_id: int):
+    return db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
 
 def create_recipe(db: Session, recipe: schemas.RecipeCreate):
     db_recipe = models.Recipe(**recipe.dict())

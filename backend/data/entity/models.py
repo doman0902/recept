@@ -1,8 +1,22 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, ForeignKey, Text, Boolean
 from sqlalchemy.orm import relationship
 from configuration.database import Base
 
-# KATEGÓRIA TÁBLA (pl. Levesek, Desszertek)
+# --- USER TÁBLA (Ez hiányzott!) ---
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True)
+    hashed_password = Column(String)
+    
+    # ÚJ MEZŐ: Admin-e az illető? (Alapból Hamis)
+    is_admin = Column(Boolean, default=False) 
+    
+    recipes = relationship("Recipe", back_populates="owner")
+
+
+# --- KATEGÓRIA TÁBLA ---
 class Category(Base):
     __tablename__ = "categories"
 
@@ -12,16 +26,19 @@ class Category(Base):
     # Kapcsolat: Egy kategóriának több receptje lehet
     recipes = relationship("Recipe", back_populates="category")
 
-# RECEPT TÁBLA
+
+# --- RECEPT TÁBLA ---
 class Recipe(Base):
     __tablename__ = "recipes"
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, index=True)
-    description = Column(Text) # A Text típusba hosszabb szöveg fér, mint a Stringbe
+    description = Column(Text)
     
-    # Idegen kulcs: ez köti össze a categories tábla id mezőjével
+    # Kategória kapcsolat (melyik kategóriába tartozik)
     category_id = Column(Integer, ForeignKey("categories.id"))
-
-    # Kapcsolat visszafelé: hogy a receptből is elérjük a kategória adatait
     category = relationship("Category", back_populates="recipes")
+
+    # Tulajdonos kapcsolat (ki töltötte fel - User)
+    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner = relationship("User", back_populates="recipes")
