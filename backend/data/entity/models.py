@@ -24,8 +24,7 @@ class Category(Base):
     name = Column(String, unique=True, index=True)
 
     # Kapcsolat: Egy kategóriának több receptje lehet
-    recipes = relationship("Recipe", back_populates="category")
-
+    recipes = relationship("Recipe", back_populates="category", cascade="all, delete-orphan")
 
 # --- RECEPT TÁBLA ---
 class Recipe(Base):

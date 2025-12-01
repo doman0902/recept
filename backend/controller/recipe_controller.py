@@ -64,3 +64,21 @@ def delete_recipe(
     # 3. Ha átment az ellenőrzésen, töröljük
     crud.delete_recipe(db, recipe_id)
     return {"message": "Sikeres törlés"}
+
+# ÚJ: Recept Módosítása
+@router.put("/recipes/{recipe_id}", response_model=schemas.Recipe)
+def update_recipe(
+    recipe_id: int,
+    recipe: schemas.RecipeCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    # Először ellenőrizzük a jogosultságot (mint a törlésnél)
+    existing_recipe = crud.get_recipe_by_id(db, recipe_id)
+    if not existing_recipe:
+        raise HTTPException(status_code=404, detail="Nincs ilyen recept")
+        
+    if existing_recipe.owner_id != current_user.id and not current_user.is_admin:
+        raise HTTPException(status_code=403, detail="Nem a te recepted!")
+
+    return crud.update_recipe(db, recipe_id, recipe)

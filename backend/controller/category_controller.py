@@ -34,3 +34,28 @@ def create_category(
     current_user: models.User = Depends(get_current_admin_user) 
 ):
     return crud.create_category(db, category)
+
+# ÚJ: Kategória Módosítása (Admin)
+@router.put("/categories/{category_id}", response_model=schemas.Category)
+def update_category(
+    category_id: int,
+    category: schemas.CategoryCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_admin_user)
+):
+    updated = crud.update_category(db, category_id, category)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Kategória nem található")
+    return updated
+
+# ÚJ: Kategória Törlése (Admin)
+@router.delete("/categories/{category_id}")
+def delete_category(
+    category_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_admin_user)
+):
+    success = crud.delete_category(db, category_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Nem törölhető (talán vannak benne receptek?)")
+    return {"message": "Törölve"}

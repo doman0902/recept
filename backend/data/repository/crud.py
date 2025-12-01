@@ -32,6 +32,22 @@ def create_category(db: Session, category: schemas.CategoryCreate):
     db.refresh(db_category)
     return db_category
 
+def update_category(db: Session, category_id: int, category_data: schemas.CategoryCreate):
+    db_category = db.query(models.Category).filter(models.Category.id == category_id).first()
+    if db_category:
+        db_category.name = category_data.name
+        db.commit()
+        db.refresh(db_category)
+    return db_category
+
+def delete_category(db: Session, category_id: int):
+    db_category = db.query(models.Category).filter(models.Category.id == category_id).first()
+    if db_category:
+        db.delete(db_category)
+        db.commit()
+        return True
+    return False
+
 '''Receptek'''
 
 def get_recipes(db: Session):
@@ -45,6 +61,17 @@ def create_recipe(db: Session, recipe: schemas.RecipeCreate):
     db.add(db_recipe)
     db.commit()
     db.refresh(db_recipe)
+    return db_recipe
+
+def update_recipe(db: Session, recipe_id: int, recipe_data: schemas.RecipeCreate):
+    db_recipe = db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
+    if db_recipe:
+        # Frissítjük a mezőket
+        db_recipe.title = recipe_data.title
+        db_recipe.description = recipe_data.description
+        db_recipe.category_id = recipe_data.category_id
+        db.commit()
+        db.refresh(db_recipe)
     return db_recipe
 
 def delete_recipe(db: Session, recipe_id: int):
