@@ -56,12 +56,6 @@ def get_recipes(db: Session):
 def get_recipe_by_id(db: Session, recipe_id: int):
     return db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
 
-def create_recipe(db: Session, recipe: schemas.RecipeCreate):
-    db_recipe = models.Recipe(**recipe.dict())
-    db.add(db_recipe)
-    db.commit()
-    db.refresh(db_recipe)
-    return db_recipe
 
 def update_recipe(db: Session, recipe_id: int, recipe_data: schemas.RecipeCreate):
     db_recipe = db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
