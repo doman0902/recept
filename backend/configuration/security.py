@@ -8,9 +8,14 @@ from sqlalchemy.orm import Session
 from configuration.database import SessionLocal
 from data.repository import crud
 from data.entity import models
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY", "alapertelmezett_titkos_kulcs_fejleszteshez")
 
 # --- KONFIGURÁCIÓ ---
-SECRET_KEY = "nagyon_titkos_kulcs_amit_senki_sem_talal_ki" # Ezt élesben környezeti változóból olvasd!
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

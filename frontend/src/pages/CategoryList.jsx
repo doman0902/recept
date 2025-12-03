@@ -9,7 +9,6 @@ export default function CategoryList({ token, isAdmin }) {
   const [newName, setNewName] = useState('')
   const navigate = useNavigate()
 
-  // Állapotok a szerkesztéshez
   const [editingId, setEditingId] = useState(null)
   const [editName, setEditName] = useState('')
 
@@ -47,7 +46,6 @@ export default function CategoryList({ token, isAdmin }) {
     } catch(e) { toast.error("Hiba a törléskor!") }
   }
 
-  // --- ÚJ: SZERKESZTÉS LOGIKA ---
   const startEdit = (cat) => {
       setEditingId(cat.id)
       setEditName(cat.name)
@@ -64,22 +62,19 @@ export default function CategoryList({ token, isAdmin }) {
 
   return (
     <div style={{maxWidth: '800px', margin: '0 auto'}}>
-      <h2>📂 Kategóriák Böngészése</h2>
+      <h2>Kategóriák Böngészése</h2>
 
-      {/* Létrehozás (Csak Admin) */}
       {isAdmin && (
         <form onSubmit={handleCreate} style={{background: 'white', padding: '15px', borderRadius: '8px', marginBottom: '20px', display: 'flex', gap: '10px', boxShadow: '0 2px 5px rgba(0,0,0,0.05)'}}>
             <input type="text" placeholder="Új kategória neve" value={newName} onChange={e => setNewName(e.target.value)} required style={{flex: 1, padding: '10px', borderRadius: '5px', border: '1px solid #ccc'}} />
-            <button type="submit" style={{background: '#27ae60', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '5px', cursor: 'pointer'}}>+ Hozzáad</button>
+            <button type="submit" style={{background: '#27ae60', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '5px', cursor: 'pointer'}}>Hozzáad</button>
         </form>
       )}
 
-      {/* KÁRTYÁS LISTA */}
       <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '15px'}}>
         {categories.map(cat => (
             <div 
                 key={cat.id} 
-                // Ha épp nem szerkesztjük, akkor kattintható
                 onClick={() => { if(editingId !== cat.id) navigate(`/recipes?cat=${cat.id}`) }}
                 style={{
                     background: 'white', padding: '20px', borderRadius: '10px', border: '1px solid #ddd', 
@@ -92,7 +87,6 @@ export default function CategoryList({ token, isAdmin }) {
             >
                 <div style={{fontSize: '40px', marginBottom: '10px'}}>📁</div>
                 
-                {/* HA SZERKESZTÜNK: Input mező jelenik meg */}
                 {editingId === cat.id ? (
                     <div onClick={e => e.stopPropagation()} style={{display: 'flex', flexDirection: 'column', gap: '5px'}}>
                         <input value={editName} onChange={e => setEditName(e.target.value)} style={{padding: '5px', width: '100%'}} autoFocus />
@@ -102,12 +96,10 @@ export default function CategoryList({ token, isAdmin }) {
                         </div>
                     </div>
                 ) : (
-                    // HA NEM SZERKESZTÜNK: Cím és gombok
                     <>
                         <h3 style={{margin: '0 0 5px 0', color: '#2c3e50'}}>{cat.name}</h3>
                         <p style={{color: '#7f8c8d', margin: 0}}>{countRecipes(cat.id)} db recept</p>
 
-                        {/* ADMIN GOMBOK (Szerkesztés és Törlés) */}
                         {isAdmin && (
                             <div style={{position: 'absolute', top: '10px', right: '10px', display: 'flex', gap: '5px'}}>
                                 <button 

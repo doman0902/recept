@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 export default function RecipeForm({ token }) {
-  const { id } = useParams() // URL-ből kiolvassuk az ID-t (ha van)
+  const { id } = useParams()
   const navigate = useNavigate()
   
   const [formData, setFormData] = useState({ title: '', description: '', category_id: '' })
@@ -23,7 +23,7 @@ export default function RecipeForm({ token }) {
 
   const fetchRecipeData = async () => {
     try {
-        const res = await axios.get('http://localhost:8000/recipes/') // Egyszerűsítés: lekérjük mindet és megkeressük
+        const res = await axios.get('http://localhost:8000/recipes/')
         const recipe = res.data.find(r => r.id === parseInt(id))
         if (recipe) {
             setFormData({
@@ -45,21 +45,19 @@ export default function RecipeForm({ token }) {
         }
         
         if (isEditMode) {
-            // UPDATE (PUT)
             await axios.put(`http://localhost:8000/recipes/${id}`, payload, { headers: { Authorization: `Bearer ${token}` } })
             toast.success("Recept sikeresen módosítva!")
         } else {
-            // CREATE (POST)
             await axios.post('http://localhost:8000/recipes/', payload, { headers: { Authorization: `Bearer ${token}` } })
             toast.success("Recept sikeresen létrehozva!")
         }
-        navigate('/recipes') // Vissza a listára
+        navigate('/recipes') 
     } catch (e) { toast.error("Hiba a mentéskor!") }
   }
 
   return (
     <div style={{maxWidth: '600px', margin: '0 auto', background: 'white', padding: '30px', borderRadius: '10px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)'}}>
-      <h2>{isEditMode ? "✏️ Recept Szerkesztése" : "➕ Új Recept Felvétele"}</h2>
+      <h2>{isEditMode ? "Recept Szerkesztése" : "Új Recept Felvétele"}</h2>
       
       <form onSubmit={handleSubmit} style={{display: 'flex', flexDirection: 'column', gap: '15px'}}>
         <div>

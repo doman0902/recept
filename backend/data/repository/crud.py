@@ -3,13 +3,11 @@ from data.entity import models
 from service.dto import schemas 
 
 
-'''USER'''
 
 def get_user_by_email(db: Session, email: str):
     return db.query(models.User).filter(models.User.email == email).first()
 
 def create_user(db: Session, user: schemas.UserCreate, hashed_password: str):
-    # ITT VÁLTOZIK: átadjuk az is_admin értékét is
     db_user = models.User(
         email=user.email, 
         hashed_password=hashed_password,
@@ -20,7 +18,6 @@ def create_user(db: Session, user: schemas.UserCreate, hashed_password: str):
     db.refresh(db_user)
     return db_user
 
-'''KAtegóriák'''
 
 def get_categories(db: Session):
     return db.query(models.Category).all()
@@ -48,7 +45,6 @@ def delete_category(db: Session, category_id: int):
         return True
     return False
 
-'''Receptek'''
 
 def get_recipes(db: Session):
     return db.query(models.Recipe).all()
@@ -60,7 +56,6 @@ def get_recipe_by_id(db: Session, recipe_id: int):
 def update_recipe(db: Session, recipe_id: int, recipe_data: schemas.RecipeCreate):
     db_recipe = db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
     if db_recipe:
-        # Frissítjük a mezőket
         db_recipe.title = recipe_data.title
         db_recipe.description = recipe_data.description
         db_recipe.category_id = recipe_data.category_id

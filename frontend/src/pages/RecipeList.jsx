@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 
 export default function RecipeList({ token, user }) {
   const [recipes, setRecipes] = useState([])
-  const [categories, setCategories] = useState([]) // <-- ÚJ STATE A NEVEKHEZ
+  const [categories, setCategories] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [showOnlyMine, setShowOnlyMine] = useState(false)
   
@@ -15,7 +15,6 @@ export default function RecipeList({ token, user }) {
   const [searchParams, setSearchParams] = useSearchParams() 
   const categoryFilter = searchParams.get('cat') 
 
-  // Betöltéskor lekérjük a recepteket ÉS a kategóriákat is
   useEffect(() => { 
       fetchRecipes()
       fetchCategories() 
@@ -28,7 +27,6 @@ export default function RecipeList({ token, user }) {
     } catch(e) { console.error(e) }
   }
 
-  // Ez az új függvény, hogy tudjuk a neveket
   const fetchCategories = async () => {
     try {
         const res = await axios.get('http://localhost:8000/categories/')
@@ -55,7 +53,6 @@ export default function RecipeList({ token, user }) {
       setSearchParams({}) 
   }
 
-  // --- SEGÉDFÜGGVÉNY A NÉV MEGTALÁLÁSÁHOZ ---
   const getCategoryNameById = (id) => {
       const cat = categories.find(c => c.id === parseInt(id))
       return cat ? cat.name : "Ismeretlen kategória"
@@ -98,12 +95,10 @@ export default function RecipeList({ token, user }) {
         @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
       `}</style>
 
-      {/* FEJLÉC */}
       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: '15px'}}>
-            <h2>🍳 Receptek</h2>
+            <h2>Receptek</h2>
             
-            {/* ITT A JAVÍTÁS: A név kiírása */}
             {categoryFilter && (
                 <span style={{background: '#3498db', color: 'white', padding: '5px 15px', borderRadius: '20px', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '5px'}}>
                     Szűrve: <b>{getCategoryNameById(categoryFilter)}</b> 
@@ -119,7 +114,7 @@ export default function RecipeList({ token, user }) {
 
       <div style={{background: 'white', padding: '15px', borderRadius: '8px', border: '1px solid #ddd', marginBottom: '20px', display: 'flex', gap: '15px', alignItems: 'center'}}>
         <input 
-            type="text" placeholder="🔍 Keresés..." 
+            type="text" placeholder="Keresés..." 
             value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
             style={{flex: 1, padding: '10px', borderRadius: '5px', border: '1px solid #ccc'}}
         />
@@ -188,13 +183,13 @@ export default function RecipeList({ token, user }) {
                             onClick={() => handleEdit(selectedRecipe.id)}
                             style={{backgroundColor: "#3498db", color: "white", border: "none", padding: "10px 20px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold"}}
                         >
-                            ✏️ Módosítás
+                            Módosítás
                         </button>
                         <button 
                             onClick={() => handleDelete(selectedRecipe.id)} 
                             style={{backgroundColor: "#c0392b", color: "white", border: "none", padding: "10px 20px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold"}}
                         >
-                            🗑 Törlés
+                            Törlés
                         </button>
                     </div>
                   )}

@@ -7,7 +7,6 @@ export default function AuthPage({ onLogin }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   
-  // Admin regisztrációhoz
   const [isAdminRegister, setIsAdminRegister] = useState(false)
   const [adminSecret, setAdminSecret] = useState('') 
 
@@ -16,7 +15,6 @@ export default function AuthPage({ onLogin }) {
     const loadingToast = toast.loading('Feldolgozás...')
     try {
       if (isLogin) {
-        // LOGIN MŰVELET
         const params = new URLSearchParams()
         params.append('username', email)
         params.append('password', password)
@@ -26,7 +24,6 @@ export default function AuthPage({ onLogin }) {
         toast.success("Sikeres belépés!")
         onLogin(response.data.access_token)
       } else {
-        // REGISZTRÁCIÓ MŰVELET
         await axios.post('http://localhost:8000/users/', { 
             email, 
             password,
@@ -34,8 +31,14 @@ export default function AuthPage({ onLogin }) {
             admin_secret: isAdminRegister ? adminSecret : null 
         })
         toast.dismiss(loadingToast)
-        toast.success("Sikeres regisztráció! Most már beléphetsz.")
-        setIsLogin(true) // Visszaváltunk loginra
+        toast.success("Sikeres regisztráció!")
+
+        const params = new URLSearchParams()
+        params.append('username', email)
+        params.append('password', password)
+        const loginResponse = await axios.post('http://localhost:8000/token', params)
+        
+        onLogin(loginResponse.data.access_token)
       }
     } catch (error) {
       toast.dismiss(loadingToast)
@@ -66,7 +69,6 @@ export default function AuthPage({ onLogin }) {
             required style={{ padding: "12px", borderRadius: "5px", border: "1px solid #ccc", fontSize: '16px' }} 
           />
           
-          {/* Admin Szekció Regisztrációnál */}
           {!isLogin && (
               <div style={{backgroundColor: '#f9f9f9', padding: '15px', borderRadius: '5px', border: '1px dashed #ccc'}}>
                   <label style={{display: 'flex', gap: '10px', justifyContent: 'center', cursor: 'pointer', marginBottom: isAdminRegister ? '10px' : '0'}}>
